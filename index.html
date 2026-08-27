@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <style>
+        body {
+            text-align: center;
+        }
+
+        textarea {
+            display: block;
+            margin: 0 auto;
+        }
+
+        .tag-container {
+            display: flex;
+            justify-content: center;
+            gap: 100px;
+        }
+
+        .tag-group {
+            text-align: center;
+        }
+
+        .tag-group button {
+            margin: 3px;
+        }
+    </style>
+
+    <meta charset="UTF-8">
+    <title>HTMLタグ入力ツール</title>
+</head>
+
+<body>
+
+    <h1>HTMLタグコピー</h1>
+
+    <textarea id="word" rows="10" cols="50"></textarea>
+
+    <br>
+
+    <button onclick="undo()">1個戻る</button>
+    <button onclick="clearText()">全消し</button>
+    <button onclick="copyText()">コピー</button>
+
+
+    <div class="tag-container">
+
+        <div class="tag-group">
+            <h3>基本構造</h3>
+            <button onclick="addText('<html></html>')">html</button>
+            <button onclick="addText('<head></head>')">head</button>
+            <button onclick="addText('<body></body>')">body</button>
+            <button onclick="addText('<title></title>')">title</button>
+            <button onclick="addText('<script></script>')">script</button>
+            <button onclick="addText('<meta charset=&quot;UTF-8&quot;>')">UTF-8</button>
+        </div>
+
+        <div class="tag-group">
+            <h3>文章</h3>
+            <button onclick="addText('<h></h>')">h</button>
+            <button onclick="addText('<p></p>')">p</button>
+            <button onclick="addText('<br>')">br</button>
+            <button onclick="addText('<hr>')">hr</button>
+            <button onclick="addText('<span></span>')">span</button>
+            <button onclick="addText('<strong></strong>')">strong</button>
+            <button onclick="addText('<em></em>')">em</button>
+        </div>
+
+    </div>
+
+    <div class="tag-container">
+
+        <div class="tag-group">
+            <h3>レイアウト</h3>
+            <button onclick="addText('<div></div>')">div</button>
+            <button onclick="addText('<section></section>')">section</button>
+            <button onclick="addText('<article></article>')">article</button>
+            <button onclick="addText('<header></header>')">header</button>
+            <button onclick="addText('<footer></footer>')">footer</button>
+            <button onclick="addText('<main></main>')">main</button>
+            <button onclick="addText('<nav></nav>')">nav</button>
+            <button onclick="addText('<aside></aside>')">aside</button>
+        </div>
+
+        <div class="tag-group">
+            <h3>リスト系</h3>
+            <button onclick="addText('<ul></ul>')">ul</button>
+            <button onclick="addText('<ol></ol>')">ol</button>
+            <button onclick="addText('<li></li>')">li</button>
+            <button onclick="addText('<dl></dl>')">dl</button>
+            <button onclick="addText('<dt></dt>')">dt</button>
+            <button onclick="addText('<dd></dd>')">dd</button>
+        </div>
+
+    </div>
+
+
+    <div class="tag-container">
+
+        <div class="tag-group">
+            <h3>リンク系</h3>
+            <button onclick="addText('<a href=&quot;&quot;></a>')">a</button>
+            <button onclick="addText('img src=&quot;&quot; alt=&quot;&quot;')">img</button>
+            <button onclick="addText('<figure></figure>')">figure</button>
+            <button onclick="addText('<figcaption></figcaption>')">figcaption</button>
+        </div>
+
+        <div class="tag-group">
+            <h3>テーブル系</h3>
+            <button onclick="addText('<table></table>')">table</button>
+            <button onclick="addText('<thead></thead>')">thead</button>
+            <button onclick="addText('<tbody></tbody>')">tbody</button>
+            <button onclick="addText('<tr></tr>')">tr</button>
+            <button onclick="addText('<th></th>')">th</button>
+            <button onclick="addText('<td></td>')">td</button>
+        </div>
+
+    </div>
+
+    <div class="tag-container">
+
+        <div class="tag-group">
+            <h3>フォーム系</h3>
+            <button onclick="addText('<form></form>')">form</button>
+            <button onclick="addText('<input type=&quot;&quot;>')">input</button>
+            <button onclick="addText('<button></button>')">button</button>
+            <button onclick="addText('<label></label>')">label</button>
+            <button onclick="addText('<textarea></textarea>')">textarea</button>
+            <button onclick="addText('<select></select>')">select</button>
+            <button onclick="addText('<option></option>')">option</button>
+        </div>
+
+        <div class="tag-group">
+            <h3>コピー履歴</h3>
+            <div id="copyHistory"></div>
+        </div>
+
+    </div>
+
+    <script>
+        let history = [];
+
+        function addText(text) {
+            const textarea = document.getElementById("word");
+
+            history.push(textarea.value);
+
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+
+            const before = textarea.value.substring(0, start);
+            const after = textarea.value.substring(end);
+
+            textarea.value = before + text + after;
+
+            textarea.selectionStart = textarea.selectionEnd = start + text.length;
+
+            textarea.focus();
+        }
+
+        function undo() {
+            const textarea = document.getElementById("word");
+            if (history.length > 0) {
+                textarea.value = history.pop();
+            }
+        }
+
+        function clearText() {
+            document.getElementById("word").value = "";
+        }
+
+        function copyText() {
+            const textarea = document.getElementById("word");
+            textarea.select();
+            document.execCommand("copy");
+            saveHistory(textarea.value);
+            alert("コピーしました");
+        }
+
+        function saveHistory(code) {
+            let copyHistory = JSON.parse(localStorage.getItem("copyHistory")) || [];
+
+            copyHistory.push(code);
+
+            if (copyHistory.length > 5) {
+                copyHistory.shift();
+            }
+
+            localStorage.setItem("copyHistory", JSON.stringify(copyHistory));
+
+            displayHistory();
+        }
+
+        function displayHistory() {
+            const historyArea = document.getElementById("copyHistory");
+            const copyHistory = JSON.parse(localStorage.getItem("copyHistory")) || [];
+
+            historyArea.innerHTML = "";
+
+            copyHistory.forEach((code, index) => {
+                const div = document.createElement("div");
+
+                const text = document.createElement("span");
+                text.textContent = code;
+
+                const button = document.createElement("button");
+                button.textContent = "入力";
+
+                button.onclick = function () {
+                    document.getElementById("word").value = code;
+                };
+
+                div.appendChild(text);
+                div.appendChild(button);
+
+                historyArea.appendChild(div);
+            });
+        }
+
+        window.onload = function () {
+            displayHistory();
+        };
+
+    </script>
+
+</body>
+
+</html>ここのundoってどういう仕組み
